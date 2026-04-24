@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cotización Digital — La Desvelada | Bit3io</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bit3-green: #00C896;
+            --bit3-green-light: #00E8AD;
+            --bit3-cyan: #06B6D4;
+            --bit3-purple: #8B5CF6;
+            --bit3-gold: #FFD23F;
+            --bit3-dark: #0A0A0B;
+            --bit3-bg: #1a1a1f;
+            --text-light: #ffffff;
+            --text-muted: #a0a0a8;
+            --text-subtle: #6a6a72;
+            --glass-border: rgba(255, 255, 255, 0.06);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Bai Jamjuree', sans-serif;
+            background-color: var(--bit3-bg);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.7;
+        }
+
+        .bg-wrapper { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; }
+        .bg-noise { position: absolute; width: 100%; height: 100%; opacity: 0.04; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E"); }
+        .bg-gradient { position: absolute; width: 100%; height: 100%; background: radial-gradient(ellipse 100% 80% at 10% 10%, rgba(0,200,150,0.06) 0%, transparent 50%), radial-gradient(ellipse 80% 60% at 90% 90%, rgba(139,92,246,0.05) 0%, transparent 50%), radial-gradient(ellipse 60% 40% at 50% 50%, rgba(6,182,212,0.03) 0%, transparent 40%); }
+        .floating-orb { position: absolute; border-radius: 50%; filter: blur(140px); opacity: 0.25; pointer-events: none; }
+        .orb-1 { width: 450px; height: 450px; background: linear-gradient(135deg, var(--bit3-green), var(--bit3-purple)); top: -200px; left: -100px; animation: orbFloat1 25s ease-in-out infinite; }
+        .orb-2 { width: 350px; height: 350px; background: linear-gradient(135deg, var(--bit3-cyan), var(--bit3-purple)); bottom: -150px; right: -80px; animation: orbFloat2 30s ease-in-out infinite; }
+        @keyframes orbFloat1 { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(20px,60px); } }
+        @keyframes orbFloat2 { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(-30px,-40px); } }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 60px 40px; position: relative; }
+
+        .glass {
+            background: linear-gradient(135deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.008) 100%);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px; position: relative; overflow: hidden;
+        }
+        .glass::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(0,200,150,0.3), transparent); }
+
+        /* ═══ HEADER ═══ */
+        .header { padding: 40px; margin-bottom: 40px; display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center; animation: fadeSlideUp 0.8s ease-out; }
+        .company-info h1 { font-size: 1.8rem; font-weight: 700; background: linear-gradient(135deg, #fff 0%, var(--bit3-green) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 4px; }
+        .company-info .tagline { font-size: 0.82rem; color: var(--text-muted); }
+        .header-right { text-align: right; }
+        .quote-badge { display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px; background: linear-gradient(135deg, rgba(0,200,150,0.15), rgba(139,92,246,0.1)); border: 1px solid rgba(0,200,150,0.3); border-radius: 50px; margin-bottom: 15px; }
+        .quote-badge i { color: var(--bit3-green); }
+        .quote-badge span { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; background: linear-gradient(90deg, var(--bit3-green), var(--bit3-cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .client-name { font-size: 1.3rem; font-weight: 700; color: #fff; margin-bottom: 3px; }
+        .client-sub { font-size: 0.82rem; color: var(--bit3-green-light); font-weight: 500; margin-bottom: 12px; }
+        .meta-info { display: flex; flex-direction: column; gap: 4px; }
+        .meta-item { font-size: 0.75rem; color: var(--text-subtle); display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+        .meta-item i { font-size: 0.65rem; color: var(--bit3-green); opacity: 0.7; }
+
+        /* ═══ SECTION TITLE ═══ */
+        .section-title { text-align: center; margin: 50px 0 35px; animation: fadeSlideUp 0.8s ease-out 0.2s both; }
+        .section-title h2 { font-size: 1.3rem; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: 3px; }
+        .section-title-line { width: 70px; height: 3px; margin: 18px auto 0; background: linear-gradient(90deg, var(--bit3-green), var(--bit3-cyan)); border-radius: 3px; position: relative; overflow: hidden; }
+        .section-title-line::after { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent); animation: lineShine 3s ease-in-out infinite; }
+        @keyframes lineShine { 0% { left: -100%; } 50%, 100% { left: 100%; } }
+
+        /* ═══ INTRO / PAS ═══ */
+        .intro-section { padding: 40px; margin-bottom: 40px; animation: fadeSlideUp 0.8s ease-out 0.1s both; }
+        .intro-section h3 { font-size: 1.05rem; font-weight: 600; color: var(--bit3-green); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
+        .intro-section p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.85; margin-bottom: 12px; }
+        .intro-highlight { color: var(--bit3-green-light); font-weight: 600; }
+
+        /* ═══ PROBLEM SECTION ═══ */
+        .problem-section { padding: 40px; margin-bottom: 40px; animation: fadeSlideUp 0.8s ease-out 0.2s both; }
+        .problem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .problem-item { padding: 25px; text-align: center; background: rgba(0,200,150,0.04); border-radius: 16px; border: 1px solid rgba(0,200,150,0.08); transition: all 0.3s ease; }
+        .problem-item:hover { background: rgba(0,200,150,0.08); transform: translateY(-3px); }
+        .problem-icon { width: 50px; height: 50px; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(0,200,150,0.15), rgba(139,92,246,0.1)); border-radius: 14px; }
+        .problem-icon i { font-size: 1.2rem; color: var(--bit3-green); }
+        .problem-item h4 { font-size: 0.9rem; font-weight: 600; color: #fff; margin-bottom: 8px; }
+        .problem-item p { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+
+        /* ═══ SERVICE CARDS ═══ */
+        .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; animation: fadeSlideUp 0.8s ease-out 0.3s both; }
+        .service-card { padding: 28px; border-radius: 24px; position: relative; overflow: hidden; transition: all 0.4s ease; }
+        .service-card:hover { transform: translateY(-5px); }
+        .service-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; }
+        .service-card-header { margin-bottom: 20px; }
+        .service-card-icon { width: 50px; height: 50px; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; border-radius: 14px; }
+        .service-card-icon i { font-size: 1.3rem; }
+        .service-card h4 { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
+        .service-card .card-sub { font-size: 0.7rem; color: var(--text-subtle); margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; }
+        .service-card .card-price { font-size: 1.5rem; font-weight: 800; margin-bottom: 3px; }
+        .service-card .card-period { font-size: 0.68rem; color: var(--text-subtle); margin-bottom: 20px; }
+
+        .service-card .card-divider { height: 1px; background: rgba(255,255,255,0.06); margin: 0 -28px 20px; padding: 0; }
+        .service-card .card-section-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; padding-bottom: 0; }
+        .service-card .card-features { list-style: none; margin-bottom: 18px; }
+        .service-card .card-features li { font-size: 0.76rem; color: var(--text-muted); margin-bottom: 9px; padding-left: 20px; position: relative; line-height: 1.5; }
+        .service-card .card-features li::before { content: '✓'; position: absolute; left: 0; font-weight: bold; }
+        .service-card .card-features li strong { color: #fff; }
+
+        /* Card 1 */
+        .card-web { background: linear-gradient(135deg, rgba(0,200,150,0.06), rgba(0,200,150,0.015)); border: 1px solid rgba(0,200,150,0.12); }
+        .card-web::before { background: linear-gradient(90deg, transparent, rgba(0,200,150,0.25), transparent); }
+        .card-web .service-card-icon { background: linear-gradient(135deg, rgba(0,200,150,0.2), rgba(139,92,246,0.1)); }
+        .card-web .service-card-icon i { color: var(--bit3-green); }
+        .card-web .card-price { background: linear-gradient(135deg, var(--bit3-green), var(--bit3-green-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .card-web .card-features li::before { color: var(--bit3-green); }
+        .card-web .card-section-label { color: var(--bit3-green); }
+
+        /* Card 2 */
+        .card-seo { background: linear-gradient(135deg, rgba(6,182,212,0.06), rgba(6,182,212,0.015)); border: 2px solid rgba(6,182,212,0.2); box-shadow: 0 0 30px rgba(6,182,212,0.06); }
+        .card-seo::before { background: linear-gradient(90deg, transparent, rgba(6,182,212,0.3), transparent); }
+        .card-seo .service-card-icon { background: linear-gradient(135deg, rgba(6,182,212,0.2), rgba(139,92,246,0.1)); }
+        .card-seo .service-card-icon i { color: var(--bit3-cyan); }
+        .card-seo .card-price { background: linear-gradient(135deg, var(--bit3-cyan), #08D0E8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .card-seo .card-features li::before { color: var(--bit3-cyan); }
+        .card-seo .card-section-label { color: var(--bit3-cyan); }
+        .recommended-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; margin-bottom: 12px; background: linear-gradient(135deg, rgba(6,182,212,0.15), rgba(139,92,246,0.1)); border: 1px solid rgba(6,182,212,0.3); border-radius: 20px; font-size: 0.65rem; font-weight: 600; color: var(--bit3-cyan); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Card 3 */
+        .card-full { background: linear-gradient(135deg, rgba(139,92,246,0.06), rgba(139,92,246,0.015)); border: 1px solid rgba(139,92,246,0.12); }
+        .card-full::before { background: linear-gradient(90deg, transparent, rgba(139,92,246,0.25), transparent); }
+        .card-full .service-card-icon { background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(0,200,150,0.1)); }
+        .card-full .service-card-icon i { color: var(--bit3-purple); }
+        .card-full .card-price { background: linear-gradient(135deg, var(--bit3-purple), #A78BFA); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .card-full .card-features li::before { color: var(--bit3-purple); }
+        .card-full .card-section-label { color: var(--bit3-purple); }
+
+        /* ═══ FACTURA ═══ */
+        .factura-note { text-align: center; padding: 15px; margin: -20px 0 40px; background: rgba(255,210,63,0.06); border: 1px solid rgba(255,210,63,0.15); border-radius: 12px; }
+        .factura-note p { font-size: 0.78rem; color: var(--bit3-gold); display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; }
+
+        /* ═══ CONDITIONS ═══ */
+        .conditions-section { padding: 40px; margin-bottom: 40px; animation: fadeSlideUp 0.8s ease-out 0.6s both; }
+        .conditions-section h3 { font-size: 1.1rem; font-weight: 600; color: #fff; margin-bottom: 25px; text-align: center; }
+        .conditions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .condition-card { padding: 20px; background: rgba(255,255,255,0.02); border-radius: 14px; }
+        .condition-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .condition-icon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(0,200,150,0.15), rgba(139,92,246,0.1)); border-radius: 10px; }
+        .condition-icon i { color: var(--bit3-green); }
+        .condition-card h4 { font-size: 0.9rem; font-weight: 600; color: #fff; }
+        .condition-card p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.6; }
+        .condition-card strong { color: var(--bit3-green-light); }
+
+        /* ═══ CLOSING ═══ */
+        .closing-section { padding: 45px; margin-bottom: 40px; text-align: center; animation: fadeSlideUp 0.8s ease-out 0.7s both; }
+        .closing-icon { width: 70px; height: 70px; margin: 0 auto 25px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(0,200,150,0.2), rgba(139,92,246,0.15)); border-radius: 50%; position: relative; }
+        .closing-icon::before { content: ''; position: absolute; top: -5px; left: -5px; right: -5px; bottom: -5px; border-radius: 50%; border: 2px solid transparent; background: linear-gradient(135deg, var(--bit3-green), var(--bit3-cyan)) border-box; -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: rotateBorder 8s linear infinite; }
+        @keyframes rotateBorder { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .closing-icon i { font-size: 1.8rem; background: linear-gradient(135deg, var(--bit3-green), var(--bit3-cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .closing-section h3 { font-size: 1.15rem; font-weight: 600; color: #fff; margin-bottom: 15px; line-height: 1.6; }
+        .closing-section p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.8; max-width: 650px; margin: 0 auto 15px; }
+        .cta-whatsapp { display: inline-flex; align-items: center; gap: 10px; padding: 14px 32px; margin-top: 20px; background: linear-gradient(135deg, #25D366, #128C7E); border: none; border-radius: 50px; color: #fff; font-family: 'Bai Jamjuree', sans-serif; font-size: 0.95rem; font-weight: 600; text-decoration: none; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(37,211,102,0.25); }
+        .cta-whatsapp:hover { transform: translateY(-3px); box-shadow: 0 6px 30px rgba(37,211,102,0.35); }
+        .signature { margin-top: 30px; padding-top: 25px; border-top: 1px solid rgba(255,255,255,0.06); }
+        .signature-name { font-size: 1rem; font-weight: 600; color: var(--bit3-green); margin-bottom: 3px; }
+        .signature-title { font-size: 0.8rem; color: var(--text-subtle); }
+
+        .footer { text-align: center; padding: 30px 0 20px; }
+        .footer-line { width: 80px; height: 1px; margin: 0 auto 20px; background: linear-gradient(90deg, transparent, rgba(0,200,150,0.3), transparent); }
+        .footer p { font-size: 0.75rem; color: var(--text-subtle); }
+
+        @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 900px) {
+            .services-grid, .problem-grid, .conditions-grid { grid-template-columns: 1fr; }
+            .header { grid-template-columns: 1fr; text-align: center; }
+            .header-right { text-align: center; }
+            .meta-item { justify-content: center; }
+        }
+        @media (max-width: 600px) {
+            .container { padding: 30px 20px; }
+            .header, .intro-section, .problem-section, .conditions-section, .closing-section { padding: 25px; }
+            .service-card { padding: 22px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-wrapper">
+        <div class="bg-noise"></div>
+        <div class="bg-gradient"></div>
+        <div class="floating-orb orb-1"></div>
+        <div class="floating-orb orb-2"></div>
+    </div>
+
+    <div class="container">
+        <!-- HEADER -->
+        <header class="glass header">
+            <div class="company-info">
+                <h1>Bit3io</h1>
+                <p class="tagline">Branding, Contenido y Estrategia Digital</p>
+            </div>
+            <div class="header-right">
+                <div class="quote-badge">
+                    <i class="fas fa-moon"></i>
+                    <span>Desarrollo Web + SEO</span>
+                </div>
+                <div class="client-name">La Desvelada</div>
+                <div class="client-sub">Bar · Rooftop · Plaza Juárez 6to piso, Bellas Artes</div>
+                <div class="meta-info">
+                    <div class="meta-item"><i class="fas fa-calendar"></i><span>Abril 2026</span></div>
+                    <div class="meta-item"><i class="fas fa-clock"></i><span>Vigencia: 15 días naturales</span></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- INTRO — StoryBrand: cliente es héroe, Bit3io es guía -->
+        <section class="glass intro-section">
+            <h3><i class="fas fa-moon"></i> Propuesta para La Desvelada</h3>
+            <p>
+                <span class="intro-highlight">La Desvelada</span> ya tiene lo que los demás bares quisieran: ubicación frente a Bellas Artes, banda en vivo, ambiente que engancha y clientes que regresan. Lo que falta es que la gente que todavía no los conoce pueda encontrarlos.
+            </p>
+            <p>
+                Hoy, cuando alguien busca "bar con banda en vivo cerca de Bellas Artes" o "rooftop centro CDMX" en Google, La Desvelada no aparece. Esa búsqueda se la lleva otro lugar que sí tiene página web. Y cada vez que un cliente les pide su página y no la tienen, pierden credibilidad frente a alguien que ya estaba listo para reservar.
+            </p>
+            <p>
+                Esta propuesta está diseñada para resolver eso: que La Desvelada aparezca donde su público ya está buscando y que tenga una vitrina digital a la altura de lo que realmente es.
+            </p>
+        </section>
+
+        <!-- PAS — Problem Agitate Solution -->
+        <div class="section-title">
+            <h2>Lo que Hoy le Cuesta a La Desvelada</h2>
+            <div class="section-title-line"></div>
+        </div>
+
+        <section class="glass problem-section">
+            <div class="problem-grid">
+                <div class="problem-item">
+                    <div class="problem-icon"><i class="fas fa-search"></i></div>
+                    <h4>Invisible en Google</h4>
+                    <p>Sin página web, La Desvelada no existe para el 70% de personas que buscan bares en la zona antes de salir. Esa gente termina en la competencia que sí aparece.</p>
+                </div>
+                <div class="problem-item">
+                    <div class="problem-icon"><i class="fas fa-link-slash"></i></div>
+                    <h4>Clientes piden la página</h4>
+                    <p>Cuando alguien pregunta por la página y no hay, la percepción de profesionalismo baja. Un bar sin sitio web en 2026 genera dudas — sobre todo para grupos grandes o reservaciones.</p>
+                </div>
+                <div class="problem-item">
+                    <div class="problem-icon"><i class="fas fa-chair"></i></div>
+                    <h4>Aforo sin llenar</h4>
+                    <p>La Desvelada tiene capacidad para más gente. Pero sin presencia digital fuera de Instagram, el alcance se limita a los seguidores actuales y al boca a boca.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAQUETES — FAB: Feature → Advantage → Benefit -->
+        <div class="section-title">
+            <h2>Tu Plan</h2>
+            <div class="section-title-line"></div>
+        </div>
+
+        <div class="services-grid">
+            <!-- PAQUETE 1 -->
+            <div class="service-card card-web glass">
+                <div class="service-card-header">
+                    <div class="service-card-icon"><i class="fas fa-globe"></i></div>
+                    <h4>Presencia Digital</h4>
+                    <p class="card-sub">Tu vitrina en internet</p>
+                </div>
+                <div class="card-price">$25,000 MXN</div>
+                <p class="card-period">Proyecto único</p>
+
+                <div class="card-divider"></div>
+                <p class="card-section-label">Página Web</p>
+                <ul class="card-features">
+                    <li><strong>Landing page profesional</strong> — una sola página con todo lo que tu cliente necesita ver: concepto, menú, galería, eventos, ubicación y contacto</li>
+                    <li><strong>Diseño a la medida</strong> — estética nocturna que refleja lo que La Desvelada realmente es, no un template genérico</li>
+                    <li><strong>100% responsive</strong> — se ve impecable desde el celular (donde el 80%+ de tus clientes te van a buscar)</li>
+                    <li><strong>Integración con WhatsApp, Instagram y Google Maps</strong> — un tap y tu cliente ya te está escribiendo o viendo cómo llegar</li>
+                    <li><strong>Menú actualizable</strong> — tú mismo puedes cambiar platillos, bebidas, precios y fotos sin depender de nadie</li>
+                </ul>
+
+                <div class="card-divider"></div>
+                <p class="card-section-label">Infraestructura técnica (1er año incluido)</p>
+                <ul class="card-features">
+                    <li><strong>Dominio propio</strong> — ladesvelada.mx o .com registrado a tu nombre por 1 año</li>
+                    <li><strong>Hosting WordPress optimizado</strong> — servidor rápido con Hostinger por 1 año, SSL incluido</li>
+                    <li><strong>Instalación y configuración completa</strong> — WordPress listo, plugins, seguridad, conexión dominio-hosting</li>
+                </ul>
+
+                <div class="card-divider"></div>
+                <p class="card-section-label">Presencia en Google (básica)</p>
+                <ul class="card-features">
+                    <li><strong>SEO on-page básico</strong> — títulos, metadescripciones y sitemap para que Google sepa que existes</li>
+                    <li><strong>Indexación en Google Search Console</strong> — tu página registrada oficialmente en el buscador</li>
+                    <li><strong>Google Business Profile</strong> — tu ficha de Google Maps configurada con horarios, fotos, ubicación y enlace a tu web</li>
+                    <li><strong>Google Analytics (GA4)</strong> — para que veas cuánta gente visita tu página, de dónde viene y qué mira</li>
+                </ul>
+            </div>
+
+            <!-- PAQUETE 2 -->
+            <div class="service-card card-seo glass">
+                <div class="service-card-header">
+                    <div class="recommended-badge"><i class="fas fa-star"></i> Recomendado</div>
+                    <div class="service-card-icon"><i class="fas fa-rocket"></i></div>
+                    <h4>Visibilidad</h4>
+                    <p class="card-sub">Tu página + que Google te encuentre</p>
+                </div>
+                <div class="card-price">$30,000 MXN</div>
+                <p class="card-period">Proyecto único</p>
+
+                <div class="card-divider"></div>
+                <p class="card-section-label">Todo lo del plan Presencia Digital +</p>
+                <ul class="card-features">
+                    <li>Página web completa con hosting, dominio, configuración técnica y presencia básica en Google — todo lo incluido en el primer plan</li>
+                </ul>
+
+                <div class="card-divider"></div>
+                <p class="card-section-label">Campaña SEO — Posicionamiento en Google</p>
+                <ul class="card-features">
+                    <li><strong>Investigación de palabras clave</strong> — identificamos qué busca tu cliente ideal en Google: "bares con banda en vivo CDMX", "rooftop centro histórico", "bar cerca de Bellas Artes" y variantes</li>
+                    <li><strong>3 artículos de blog optimizados para SEO</strong> — contenido estratégico diseñado para posicionar tu página en los primeros resultados cuando alguien busque lo que tú ofreces</li>
+                    <li><strong>SEO on-page avanzado con RankMath</strong> — el plugin más potente de WordPress para optimización: títulos, slugs, schema markup, interlinking entre artículos, alt text en imágenes</li>
+                    <li><strong>Indexación completa en Google</strong> — cada blog se registra en Search Console con sitemap dinámico para que Google lo rastree y lo posicione lo antes posible</li>
+                </ul>
+
+                <div class="card-divider"></div>
+                <p class="card-section-label">¿Por qué blogs y no solo la página?</p>
+                <ul class="card-features">
+                    <li>Una landing page sola compite por 2-3 palabras clave. Cada blog es una puerta de entrada adicional en Google — 3 blogs = 3 puertas más para que gente nueva te descubra</li>
+                    <li>Google premia sitios que publican contenido útil. Un blog activo le dice a Google: "este sitio está vivo, muéstralo más"</li>
+                </ul>
+            </div>
+
+            <!-- PAQUETE 3 -->
+            <div class="service-card card-full glass">
+                <div class="service-card-header">
+                    <div class="service-card-icon"><i class="fas fa-bolt"></i></div>
+                    <h4>Presencia + Captación</h4>
+                    <p class="card-sub">Web + SEO + reservas automatizadas</p>
+                </div>
+                <div class="card-price">$48,000 MXN</div>
+                <p class="card-period">Proyecto único</p>
+
+                <div class="card-divider"></div>
+                <p class="card-section-label">Todo lo del plan Visibilidad +</p>
+                <ul class="card-features">
+                    <li>Página web completa, infraestructura técnica, presencia en Google, campaña SEO con 3 blogs — todo lo incluido en los dos primeros planes</li>
+                </ul>
+
+                <div class="card-divider"></div>
+                <p class="card-section-label">Chatbot WhatsApp — Reservas automáticas</p>
+                <ul class="card-features">
+                    <li><strong>Bot en WhatsApp Business</strong> — responde automáticamente las preguntas más frecuentes: horario, ubicación, menú, precios, eventos</li>
+                    <li><strong>Flujo completo de reservación</strong> — captura nombre, contacto, fecha, hora y número de personas sin que nadie tenga que contestar a mano</li>
+                    <li><strong>Disponible 24/7</strong> — tu cliente reserva en el momento que se le antoja, aunque el bar esté cerrado</li>
+                    <li><strong>Cada reserva se guarda automáticamente</strong> — nada se pierde, nada se duplica, todo queda registrado en base de datos</li>
+                </ul>
+
+                <div class="card-divider"></div>
+                <p class="card-section-label">Dashboard — Panel de administración</p>
+                <ul class="card-features">
+                    <li><strong>App web privada con login</strong> — solo tú y tu equipo ven la información</li>
+                    <li><strong>Listado de reservas en tiempo real</strong> — filtradas por fecha, estatus (confirmada, pendiente, cancelada)</li>
+                    <li><strong>Accesible desde cualquier dispositivo</strong> — celular, tablet o computadora, sin instalar nada</li>
+                    <li><strong>Conectado con el chatbot</strong> — cada reserva que entra por WhatsApp aparece automáticamente en tu panel</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- FACTURA NOTE -->
+        <div class="factura-note">
+            <p><i class="fas fa-file-invoice"></i> Precios antes de IVA. Facturación disponible bajo RESICO.</p>
+        </div>
+
+        <!-- CONDITIONS -->
+        <section class="glass conditions-section">
+            <h3><i class="fas fa-file-contract"></i> Condiciones Comerciales</h3>
+            <div class="conditions-grid">
+                <div class="condition-card" style="grid-column: 1 / -1; border: 1px solid rgba(0,200,150,0.2);">
+                    <div class="condition-card-header">
+                        <div class="condition-icon"><i class="fas fa-calendar-check"></i></div>
+                        <h4>Vigencia y Descuentos por Pronta Aceptación</h4>
+                    </div>
+                    <p>Esta cotización tiene una vigencia de <strong>15 días naturales</strong> a partir de la fecha de emisión. Se aplican los siguientes descuentos según el momento de aceptación:</p>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px;">
+                        <div style="padding: 18px; background: rgba(0,200,150,0.08); border: 1px solid rgba(0,200,150,0.2); border-radius: 14px; text-align: center;">
+                            <div style="font-size: 2rem; font-weight: 800; background: linear-gradient(135deg, var(--bit3-green), var(--bit3-green-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">25%</div>
+                            <div style="font-size: 0.72rem; color: var(--text-muted); margin: 6px 0 10px; text-transform: uppercase; letter-spacing: 1px;">Descuento</div>
+                            <div style="font-size: 0.82rem; color: #fff; font-weight: 600;">Primeros 5 días</div>
+                            <div style="font-size: 0.72rem; color: var(--text-subtle); margin-top: 10px; line-height: 1.5;">
+                                Paq 1: <strong style="color: var(--bit3-green-light);">$18,750</strong><br>
+                                Paq 2: <strong style="color: var(--bit3-green-light);">$22,500</strong><br>
+                                Paq 3: <strong style="color: var(--bit3-green-light);">$36,000</strong>
+                            </div>
+                        </div>
+                        <div style="padding: 18px; background: rgba(139,92,246,0.06); border: 1px solid rgba(139,92,246,0.15); border-radius: 14px; text-align: center;">
+                            <div style="font-size: 2rem; font-weight: 800; background: linear-gradient(135deg, var(--bit3-purple), #A78BFA); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">15%</div>
+                            <div style="font-size: 0.72rem; color: var(--text-muted); margin: 6px 0 10px; text-transform: uppercase; letter-spacing: 1px;">Descuento</div>
+                            <div style="font-size: 0.82rem; color: #fff; font-weight: 600;">Del día 6 al 10</div>
+                            <div style="font-size: 0.72rem; color: var(--text-subtle); margin-top: 10px; line-height: 1.5;">
+                                Paq 1: <strong style="color: #A78BFA;">$21,250</strong><br>
+                                Paq 2: <strong style="color: #A78BFA;">$25,500</strong><br>
+                                Paq 3: <strong style="color: #A78BFA;">$40,800</strong>
+                            </div>
+                        </div>
+                        <div style="padding: 18px; background: rgba(6,182,212,0.06); border: 1px solid rgba(6,182,212,0.15); border-radius: 14px; text-align: center;">
+                            <div style="font-size: 2rem; font-weight: 800; background: linear-gradient(135deg, var(--bit3-cyan), #08D0E8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">10%</div>
+                            <div style="font-size: 0.72rem; color: var(--text-muted); margin: 6px 0 10px; text-transform: uppercase; letter-spacing: 1px;">Descuento</div>
+                            <div style="font-size: 0.82rem; color: #fff; font-weight: 600;">Del día 11 al 15</div>
+                            <div style="font-size: 0.72rem; color: var(--text-subtle); margin-top: 10px; line-height: 1.5;">
+                                Paq 1: <strong style="color: #22D3EE;">$22,500</strong><br>
+                                Paq 2: <strong style="color: #22D3EE;">$27,000</strong><br>
+                                Paq 3: <strong style="color: #22D3EE;">$43,200</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="condition-card">
+                    <div class="condition-card-header">
+                        <div class="condition-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                        <h4>Forma de Pago</h4>
+                    </div>
+                    <p><strong>50%</strong> al inicio del proyecto para arrancar desarrollo.<br><strong>25%</strong> una vez presentadas las pruebas funcionales.<br><strong>25%</strong> restante cuando el proyecto entre en operación.</p>
+                </div>
+                <div class="condition-card">
+                    <div class="condition-card-header">
+                        <div class="condition-icon"><i class="fas fa-clock"></i></div>
+                        <h4>Tiempo de Entrega</h4>
+                    </div>
+                    <p><strong>Paquete 1:</strong> 3-4 semanas.<br><strong>Paquete 2:</strong> 5-6 semanas.<br><strong>Paquete 3:</strong> 8-10 semanas.<br>El proyecto puede completarse antes del plazo estimado dependiendo de la disponibilidad de insumos.</p>
+                </div>
+                <div class="condition-card">
+                    <div class="condition-card-header">
+                        <div class="condition-icon"><i class="fas fa-check-circle"></i></div>
+                        <h4>Aceptación</h4>
+                    </div>
+                    <p>Para aceptar esta propuesta, confirma vía WhatsApp directamente con tu asesor.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CLOSING — StoryBrand: héroe + guía -->
+        <section class="glass closing-section">
+            <div class="closing-icon">
+                <i class="fas fa-handshake"></i>
+            </div>
+            <h3>La Desvelada ya tiene el ambiente, la ubicación y los clientes que regresan. Solo falta que la encuentre la gente que todavía no sabe que existe.</h3>
+            <p>
+                Elige el plan que haga sentido para lo que La Desvelada necesita hoy. Cualquier duda o ajuste, estamos a un mensaje.
+            </p>
+            <a href="https://wa.link/694nn8" target="_blank" class="cta-whatsapp">
+                <i class="fab fa-whatsapp"></i> Contactar por WhatsApp
+            </a>
+            <div class="signature">
+                <div class="signature-name">Valentin Blas</div>
+                <div class="signature-title">Bit3io — Branding, Contenido y Estrategia Digital</div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <div class="footer-line"></div>
+            <p>Bit3io | 2026</p>
+        </footer>
+    </div>
+
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) { entry.target.style.opacity = '1'; entry.target.style.transform = 'translateY(0)'; }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+        document.querySelectorAll('.glass, .section-title, .services-grid').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
